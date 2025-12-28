@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电动车续航里程计算器</title>
+    <style>
+        :root {
+            --primary: #00d4ff;
+            --secondary: #007acc;
+            --bg-light: #f8fafc;
+            --bg-dark: #0f172a;
+            --text-light: #1e293b;
+            --text-dark: #f8fafc;
+            --card-light: #ffffff;
+            --card-dark: #1e293b;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--bg-light);
+            color: var(--text-light);
+            transition: background-color 0.3s, color 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--card-light);
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 480px;
+            transition: background-color 0.3s, box-shadow 0.3s;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: var(--text-light);
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #64748b;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+        }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: #f1f5f9;
+            color: #475569;
+        }
+
+        .result-box {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background-color: #f0f9ff;
+            border-radius: 0.75rem;
+            text-align: center;
+            display: none;
+            border: 1px solid #bae6fd;
+        }
+
+        .result-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--secondary);
+            margin: 0.5rem 0;
+        }
+
+        .error-msg {
+            color: #ef4444;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .info-text {
+            font-size: 0.875rem;
+            color: #94a3b8;
+            margin-top: 2rem;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        /* Dark Mode Styles */
+        @media (prefers-color-scheme: dark) {
+            body {
+                background-color: var(--bg-dark);
+                color: var(--text-dark);
+            }
+            .container {
+                background-color: var(--card-dark);
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+                border: 1px solid #334155;
+            }
+            h1 { color: var(--text-dark); }
+            label { color: #cbd5e1; }
+            input[type="number"] {
+                background-color: #1e293b;
+                border-color: #475569;
+                color: white;
+            }
+            .btn-secondary {
+                background-color: #334155;
+                color: #e2e8f0;
+            }
+            .result-box {
+                background-color: rgba(0, 212, 255, 0.1);
+                border-color: rgba(0, 212, 255, 0.2);
+            }
+            .result-value {
+                color: var(--primary);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00d4ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08v0c.82.82 2.13.85 3 .07l2.07-1.9a2.82 2.82 0 0 1 3.15-.49 2.87 2.87 0 0 1 1.48 2.6"/></svg>
+            电动车续航里程计算器
+        </h1>
+
+        <div class="input-group">
+            <label for="battery">请输入当前表显电量 (%)</label>
+            <input type="number" id="battery" placeholder="0 - 100" min="0" max="100">
+            <div id="error" class="error-msg">请输入 0 到 100 之间的有效数字</div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn-secondary" onclick="resetForm()">重置</button>
+            <button class="btn-primary" onclick="calculateRange()">计算续航里程</button>
+        </div>
+
+        <div id="result" class="result-box">
+            <div>预计可行驶里程</div>
+            <div class="result-value"><span id="mileage">0</span> <span style="font-size: 1rem;">km</span></div>
+        </div>
+
+        <div class="info-text">
+            说明：本计算器基于标准能耗模型估算（假设满电续航 500km）。实际里程受路况、温度及驾驶习惯影响。
+        </div>
+    </div>
+
+    <script>
+        // 假设满电续航里程 (km)
+        const FULL_RANGE_KM = 500;
+
+        function calculateRange() {
+            const input = document.getElementById('battery');
+            const errorMsg = document.getElementById('error');
+            const resultBox = document.getElementById('result');
+            const mileageSpan = document.getElementById('mileage');
+            
+            const battery = parseFloat(input.value);
+
+            // 验证输入
+            if (isNaN(battery) || battery < 0 || battery > 100) {
+                errorMsg.style.display = 'block';
+                resultBox.style.display = 'none';
+                input.style.borderColor = '#ef4444';
+                return;
+            }
+
+            // 清除错误状态
+            errorMsg.style.display = 'none';
+            input.style.borderColor = '#e2e8f0';
+
+            // 计算逻辑
+            const estimatedRange = (battery / 100) * FULL_RANGE_KM;
+
+            // 显示结果
+            mileageSpan.textContent = estimatedRange.toFixed(1);
+            resultBox.style.display = 'block';
+        }
+
+        function resetForm() {
+            document.getElementById('battery').value = '';
+            document.getElementById('error').style.display = 'none';
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('battery').style.borderColor = '#e2e8f0';
+        }
+
+        // 监听回车键
+        document.getElementById('battery').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calculateRange();
+            }
+        });
+    </script>
+</body>
+</html>
